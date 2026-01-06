@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from datetime import timedelta
 from typing import List, Optional, Tuple
 
@@ -34,9 +35,12 @@ class Orchestrator:
     def start(self) -> None:
         if self.is_running():
             return
+
         self._stop_signal = threading.Event()
         self._watch_thread = threading.Thread(
-            target=self._watch_loop, args=(self._stop_signal,), daemon=True
+            target=self._watch_loop,
+            args=(self._stop_signal,),
+            daemon=True
         )
         self._watch_thread.start()
 
@@ -52,11 +56,20 @@ class Orchestrator:
         return self._watch_thread is not None and self._watch_thread.is_alive()
 
     def _watch_loop(self, stop_signal: threading.Event) -> None:
+        last_heartbeat = time.time()
+
         for event in self._watcher.watch(stop_event=stop_signal):
             summary = self._build_event_summary(event)
-            self._latest_event = event
-            self._latest_summary = summary
             self._record_history(event, summary)
+
+            now = time.time()
+            if now - last_heartbeat > 10:
+                self._record_history(
+                    event,
+                    "⏱ Watcher alive (조건 충족 이벤트 대기 중)"
+                )
+                last_heartbeat = now
+
             if stop_signal.is_set():
                 break
 
@@ -88,7 +101,6 @@ class Orchestrator:
         return "".join(chunks).strip()
 
     def answer_follow_up_stream(self, question: str):
-        """최근 히스토리를 포함해 QaAgent 스트림을 호출한다."""
         enriched_question = self._inject_history(question)
         yield from self._qa_agent.stream_answer(enriched_question)
 
@@ -103,18 +115,28 @@ class Orchestrator:
         return "\n".join(self.history_lines())
 
     def _build_event_summary(self, event: Event) -> str:
-        timestamp = (event.snapshot.timestamp + timedelta(hours=9)).strftime("%Y-%m-%d %H:%M:%S")
+        timestamp = (
+            event.snapshot.timestamp + timedelta(hours=9)
+        ).strftime("%Y-%m-%d %H:%M:%S")
+
         symbol = _format_symbol(event.symbol)
         event_type = event.event_type.value
+
         change_pct = event.change_metrics.get("price_change_pct")
         volume_mult = event.change_metrics.get("volume_multiple")
+
         if change_pct is not None:
-            direction = "상승" if change_pct > 0 else "하락" if change_pct < 0 else "변동 없음"
+            direction = (
+                "상승" if change_pct > 0
+                else "하락" if change_pct < 0
+                else "변동 없음"
+            )
             metric_desc = f"직전 대비 {abs(change_pct):.2f}% {direction}했습니다."
         elif volume_mult is not None:
             metric_desc = f"거래량이 직전 대비 {volume_mult:.2f}배 증가했습니다."
         else:
             metric_desc = "조건을 충족한 이벤트입니다."
+
         return f"[{event_type}] [{timestamp}] [{symbol}] {metric_desc}"
 
 

@@ -28,6 +28,7 @@ class MarketWatcherAgent:
         """클라이언트 스트림을 소비하면서 조건을 만족하는 이벤트를 순차적으로 반환한다."""
         for snapshot in self._client.stream_ticker(self._symbols, stop_event=stop_event):
             if stop_event and stop_event.is_set():
+                print("watcher polling...")
                 break
             previous = self._cache.get(snapshot.symbol)
             self._cache[snapshot.symbol] = snapshot
