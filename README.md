@@ -77,3 +77,4 @@ main.py            엔트리 포인트
 - Docker/CI 등 배포 자동화 검토.
 
 Gradio UI는 `MARKET_DATA_BACKEND`(binance_ws / binance_rest / mock)와 트리거 입력값을 조정해 다양한 시나리오를 실험할 수 있습니다.
+"" 
