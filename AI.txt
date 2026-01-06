@@ -1,0 +1,73 @@
+
+_fetch_logs
+
+dongyeobNo1@ackertonts.com
+
+
+AI자동화서비스 관련기술 - n8n, mcp
+기획자들이 주로 이용 - make.com
+
+------------------------------------
+
+위키독스 > 랭체인 > 왼쪽 참고
+
+팀명 : AI Service
+
+사내 PMO AI 비서
+1) 목표
+ - PMO 담당자의 반복 업무를 AI Agent가 대신 수행하는 비서 구축
+
+자동화 대상
+ - 프로젝트 일정 관리(업로드 및 조회)
+ - 리스크 분석(미개발)
+ - 주간 보고서 작성(미개발)
+ - 임원 보고 메일 자동 발송(미개발)
+
+
+
+
+
+
+구글 노트북LM = 문서기반 AI(논문 등등)
+
+------------------------------------
+
+명령어
+- 가상환경 생성 python -m venv .venv
+- 파이쉘 가상환경 활성화
+  .\.venv\Scripts\Activate.ps1
+- pip install -r requirements.txt
+- uvicorn sample_fastapi:app --reload
+- streamlit run streamlit_app.py
+python gradio_app.py
+
+
+프로젝트 
+python -m venv venv
+
+cd C:\project\ai_pmo\backend
+venv\Scripts\activate
+
+uvicorn app.main:app --reload
+streamlit run streamlit_app.py
+
+# 1. DB 초기화
+python -c "from app.pmo_db import init_db; init_db()"
+
+
+파이선 3.11
+
+SR : 특정키워드
+DR : 유사도 검색
+
+프롬프트 : 일회성 함수
+챗프롬프트 : 멀티성 함수
+
+lang그래프 : 랭체인의 업글 버전 = 기능확장 프레임웍
+
+코사인 유사도
+오표기 :  + (X) → =
+HBM?
+
+----------------------------------
+
