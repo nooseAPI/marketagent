@@ -23,6 +23,16 @@ class Orchestrator:
         self._watch_thread: Optional[threading.Thread] = None
         self._stop_signal: Optional[threading.Event] = None
 
+    def apply_thresholds(self, drop: float, rise: float, volume: float) -> None:
+        """
+        UI/CLI에서 전달된 트리거 임계값을 설정에 반영한다.
+        """
+        from config import settings
+
+        settings.MAX_PERCENT_DROP = float(drop)
+        settings.MAX_PERCENT_RISE = float(rise)
+        settings.VOLUME_SPIKE_MULTIPLIER = float(volume)
+
     def run_once(self) -> Optional[str]:
         """단일 이벤트를 처리해 요약 문자열을 반환한다."""
         event = next(self._watcher.watch())

@@ -1,0 +1,6 @@
+{
+  "homepage": "https://nooseAPI.github.io/msagent",
+  "devDependencies": {
+    "gh-pages": "^6.3.0"
+  }
+}
